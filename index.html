@@ -1720,12 +1720,12 @@
     box-shadow:0 18px 40px rgba(0,0,0,0.35);
     overflow:hidden;
     margin-bottom:26px;
-    transform:rotate(-0.4deg);
+    transform:none;
     transition:transform .25s ease, box-shadow .25s ease;
     border:1px solid rgba(0,0,0,0.06);
   }
-  .card:nth-child(even){transform:rotate(0.5deg);}
-  .card:hover{transform:rotate(0) translateY(-4px); box-shadow:0 24px 55px rgba(0,0,0,0.45);}
+  .card:nth-child(even){transform:none;}
+  .card:hover{transform:translateY(-4px); box-shadow:0 24px 55px rgba(0,0,0,0.45);}
 
   .card-tab{
     position:absolute;
@@ -2592,8 +2592,8 @@ body.card-reveal-ready .card.card-scroll-reveal.reveal-in{
   animation-delay:var(--reveal-delay,0ms);
 }
 @keyframes scrollCardIn{
-  from{ opacity:0; transform:translateY(28px) rotate(var(--card-tilt,0deg)); }
-  to{ opacity:1; transform:translateY(0) rotate(var(--card-tilt,0deg)); }
+  from{ opacity:0; transform:translateY(28px) rotate(0deg); }
+  to{ opacity:1; transform:translateY(0) rotate(0deg); }
 }
 #hofList .hof-medal,
 #hofList .hof-medal.reveal-item,
@@ -3150,7 +3150,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-v
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5C5442" stroke-width="2.2">
           <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/>
         </svg>
-        <input id="facultySearchInput" type="text" placeholder="دوّر باسم الأستاذ/ة...">
+        <input id="facultySearchInput" type="text" placeholder="ابحث باسم الأستاذ أو المادة (عربي / English)...">
       </div>
     </div>
 
@@ -4678,7 +4678,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-v
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5C5442" stroke-width="2.2">
         <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/>
       </svg>
-      <input id="searchInput" type="text" placeholder="دوّر بالاسم: مادة أو دكتور...">
+      <input id="searchInput" type="text" placeholder="ابحث باسم المادة أو الأستاذ (عربي / English)…">
     </div>
     <div class="filters" id="filters">
       <div class="filter-chip active" data-f="all">الكل</div>
@@ -11570,6 +11570,49 @@ button:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-v
   </footer>
 
 <script>
+/* ---- البحث الذكي ثنائي اللغة (عربي/إنجليزي) بالمادة والتدريسي ---- */
+window.__searchTools = (function(){
+  var TEACH = [[["eman", "iman"], ["إيمان", "ايمان"]], [["mai tahseen", "mai"], ["مي تحسين", "مي"]], [["zainab saad"], ["زينب سعد"]], [["zainab qutayba"], ["زينب قتيبة"]], [["zainab ali"], ["زينب علي"]], [["zainab"], ["زينب"]], [["amjad latif", "amjad"], ["أمجد لطيف", "أمجد", "امجد"]], [["shahad ziyad"], ["شهد زياد"]], [["shahad m. yahya", "shahad m", "shahad mohammed"], ["شهد محمد"]], [["shahad"], ["شهد"]], [["oday", "odai"], ["عدي"]], [["asmaa"], ["أسماء", "اسماء"]], [["abdullah"], ["عبدالله", "عبد الله"]], [["omar hatem", "omar"], ["عمر حاتم", "عمر"]], [["abdulkareem thamer"], ["عبدالكريم ثامر", "عبد الكريم ثامر"]], [["abdulkareem yasin", "abdulkareem"], ["عبدالكريم ياسين", "عبد الكريم ياسين"]], [["wasan"], ["وسن"]], [["abdulhadi"], ["عبدالهادي", "عبد الهادي"]], [["zina", "zena"], ["زينة", "زينه"]], [["waqid"], ["واقد"]], [["yousef", "yusuf"], ["يوسف"]], [["kawthar"], ["كوثر"]], [["jinan"], ["جنان"]], [["arwa"], ["أروى", "اروى"]], [["alaa fadhil", "alaa"], ["علاء"]], [["nour", "noor"], ["نور"]], [["saba"], ["صبا"]], [["elaf saad", "elaf"], ["إيلاف سعد", "إيلاف", "ايلاف"]], [["abeer"], ["عبير"]], [["mayada"], ["ميادة"]], [["shorouq"], ["شروق"]], [["hadeel"], ["هديل"]], [["luma", "lama"], ["لمى", "لما"]], [["noha"], ["نهى"]], [["liqaa"], ["لقاء"]], [["ghazwan"], ["غزوان"]], [["wallada"], ["ولادة", "والدة"]], [["al-yamama", "alyamama", "yamama"], ["اليمامة"]], [["amthal"], ["أمثل", "امثل"]], [["ahmed adel"], ["أحمد عادل", "احمد عادل"]], [["ahmed suleiman"], ["أحمد سليمان"]], [["nahedh"], ["ناهض"]], [["haifaa"], ["هيفاء"]], [["musarra"], ["مسرة"]], [["hind"], ["هند"]], [["emad"], ["عماد"]], [["ayad"], ["إياد", "اياد"]], [["shawqi"], ["شوقي", "شوق"]], [["mohammed qais"], ["محمد قيس"]], [["mohammed mounir"], ["محمد منير"]], [["mohammed isa"], ["محمد عيسى"]], [["mohammed jasim"], ["محمد جاسم"]], [["fatima"], ["فاطمة"]], [["basel", "basil"], ["باسل"]], [["ruham"], ["رهام"]], [["muthanna"], ["مثنى"]], [["hudair"], ["هدير"]], [["halah", "hala"], ["هالة"]], [["kholoud", "khulood"], ["خلود"]], [["mona"], ["منى"]], [["abbas"], ["عباس"]], [["rana"], ["رنا مظهر", "رنا"]], [["suzan"], ["سوزان"]], [["rubeen"], ["ريبين"]], [["narjis"], ["نرجس"]], [["marwa"], ["مروة"]], [["baha", "bahaa"], ["بهاء"]], [["orouba"], ["عروبة"]], [["duha"], ["ضحى"]]];
+  var SUBJ = [["النحو", ["grammar", "syntax"]], ["علم اللغة", ["linguistics", "اللغويات", "لغويات"]], ["اللغة (", ["linguistics", "علم اللغة", "اللغويات"]], ["الشعر", ["poetry"]], ["القصة", ["story", "short story", "القصة القصيرة"]], ["المسرحية", ["drama", "play", "المسرح"]], ["المسرح", ["drama", "theatre", "theater", "المسرحية"]], ["الرواية", ["novel", "fiction"]], ["الصوت", ["phonetics", "pronunciation", "phonology", "علم الصوت", "الاصوات"]], ["الترجمة", ["translation"]], ["الاختبارات", ["testing", "assessment", "exams"]], ["المشاهدة", ["practicum", "observation", "المشاهده والتطبيق"]], ["الاستماع", ["listening", "speaking", "الاستماع والتحدث"]], ["علم النفس", ["psychology"]], ["أصول التربية", ["foundations of education", "education foundations"]], ["حقوق الإنسان", ["human rights"]], ["اللغة العربية", ["arabic"]], ["الحاسوب", ["computer", "computing"]], ["الأدب", ["literature"]], ["القراءة والكتابة", ["reading", "writing"]], ["المطالعة", ["reading"]], ["المقال", ["essay", "article"]], ["جرائم", ["crimes", "baath"]], ["الإرشاد", ["guidance", "counseling", "counselling"]], ["تكنولوجيا التعليم", ["educational technology", "edtech"]], ["مناهج", ["curricula", "curriculum", "textbooks"]], ["كتابة البحث", ["research writing", "research"]], ["بحث التخرج", ["graduation research", "graduation project"]], ["تدريس", ["teaching", "methods"]], ["TESOL", ["tesol", "english teaching"]], ["الأصوات", ["phonetics"]]];
+  var TITLES = ['د','د.','م','م.','م.م','م.م.','أ','أ.م','أ.م.','dr','dr.','phd','prof','prof.','lecturer','asst','asst.','professor'];
+  function norm(s){ return (s||'').toString().toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[()\[\]{}،,:;|\/\\—–\-_.]+/g,' ').replace(/\s+/g,' ').trim(); }
+  var teachIdx = TEACH.map(function(e){ return {al: e[0].map(norm), ar: e[1].map(norm)}; });
+  function teacherExtra(english){
+    var w = ' ' + norm(english) + ' ', best = null, bl = 0;
+    teachIdx.forEach(function(e){ e.al.forEach(function(a){ if(a && w.indexOf(' ' + a + ' ') !== -1 && a.length > bl){ best = e; bl = a.length; } }); });
+    return best ? (best.al.join(' ') + ' ' + best.ar.join(' ')) : '';
+  }
+  function subjectExtra(text){ var n = norm(text), out = []; SUBJ.forEach(function(p){ if(n.indexOf(norm(p[0])) !== -1) out = out.concat(p[1]); }); return out.join(' '); }
+  function buildIndex(parts, english){ var all = parts.join(' '); return norm(all + ' ' + teacherExtra(english) + ' ' + subjectExtra(all)); }
+  function tokens(q){ return norm(q).split(' ').filter(function(t){ return t && TITLES.indexOf(t) === -1; }); }
+  function strip(w){ return (w.length > 4 && w.indexOf('ال') === 0) ? w.slice(2) : w; }
+  var wcache = {};
+  function wordsOf(index){ if(wcache[index]) return wcache[index]; var out = []; index.split(' ').forEach(function(w){ if(w){ out.push(w); var x = strip(w); if(x !== w) out.push(x); } }); wcache[index] = out; return out; }
+  function match(index, q){
+    var t = tokens(q); if(!t.length) return true; var ws = wordsOf(index);
+    for(var i=0;i<t.length;i++){
+      var tk = strip(t[i]), ok = false;
+      for(var j=0;j<ws.length && !ok;j++){ ok = (ws[j] === tk) || (tk.length >= 4 && ws[j].indexOf(tk) === 0); }
+      if(!ok) return false;
+    }
+    return true;
+  }
+  function cardIndex(card){
+    if(card.__sidx) return card.__sidx;
+    var b = card.querySelector('.card-doc b'), c = card.querySelector('.card-course'), d = card.querySelector('.card-doc');
+    card.__sidx = buildIndex([card.dataset.name || '', c ? c.textContent : '', d ? d.textContent : ''], b ? b.textContent : '');
+    return card.__sidx;
+  }
+  function facultyIndex(card){
+    if(card.__sidx) return card.__sidx;
+    var n = card.querySelector('.faculty-name'), sj = card.querySelector('.faculty-subject'), t = card.querySelector('.faculty-title');
+    card.__sidx = buildIndex([n ? n.textContent : '', sj ? sj.textContent : '', t ? t.textContent : ''], n ? n.textContent : '');
+    return card.__sidx;
+  }
+  return { norm: norm, matchCard: function(card, q){ return match(cardIndex(card), q); }, matchFaculty: function(card, q){ return match(facultyIndex(card), q); } };
+})();
+</script>
+<script>
 window.SITE_URL = (function(){
   try{
     var h = location.hostname;
@@ -11636,7 +11679,7 @@ window.THANKS_API_URL = '';
       const bypassSem = card.classList.contains('stage-empty');
       const bypassDawam = card.classList.contains('stage-empty') || !dawam; // بطاقات "قريباً" العامة تظهر بأي دوام
 
-      const matchesText = normSearch(name).includes(normSearch(q));
+      const matchesText = window.__searchTools.matchCard(card, q);
       const matchesSem = activeFilter === 'all' || sem === activeFilter || bypassSem;
       const matchesStage = stage === activeStage;
       const matchesDawam = bypassDawam || dawam === activeDawam;
@@ -11969,8 +12012,7 @@ window.THANKS_API_URL = '';
     const q = facultySearchInput.value.trim().toLowerCase();
     let visibleCount = 0;
     allFacultyCards.forEach(card=>{
-      const name = card.querySelector('.faculty-name').textContent.toLowerCase();
-      const match = name.includes(q);
+      const match = window.__searchTools.matchFaculty(card, facultySearchInput.value);
       card.style.display = match ? '' : 'none';
       if(match) visibleCount++;
     });
@@ -12340,7 +12382,7 @@ window.THANKS_API_URL = '';
     cards.forEach((card, i)=>{
       card.classList.add('card-scroll-reveal');
       card.style.setProperty('--reveal-delay', ((i % 6) * 70) + 'ms');
-      card.style.setProperty('--card-tilt', card.matches(':nth-child(even)') ? '0.5deg' : '-0.4deg');
+      card.style.setProperty('--card-tilt', '0deg');
     });
 
     const killReveal = ()=>{
@@ -12491,9 +12533,7 @@ window.THANKS_API_URL = '';
       const q = searchInput.value.trim().toLowerCase();
       let visible = 0;
       cards.forEach(card=>{
-        const name = (card.querySelector('.faculty-name')?.textContent || '').toLowerCase();
-        const subject = (card.querySelector('.faculty-subject, .faculty-subject-generic')?.textContent || '').toLowerCase();
-        const matchesText = !q || name.includes(q) || subject.includes(q);
+        const matchesText = !q || window.__searchTools.matchFaculty(card, searchInput.value);
         const matchesCat = activeCat === 'all' || card.dataset.facultyCat === activeCat;
         const show = matchesText && matchesCat;
         card.style.display = show ? '' : 'none';
@@ -12501,7 +12541,7 @@ window.THANKS_API_URL = '';
       });
       if(noRes){
         noRes.style.display = visible === 0 ? 'block' : 'none';
-        if(visible === 0) noRes.textContent = 'ما لقينا نتيجة مطابقة للاسم أو الفئة المختارة 🔍';
+        if(visible === 0) noRes.textContent = 'لم نجد نتيجة مطابقة للاسم أو الفئة المختارة 🔍';
       }
       if(countTag){
         countTag.textContent = q || activeCat !== 'all'
@@ -12820,7 +12860,7 @@ window.copySiteLink = async function(){
   let timer;
   function jump(){
     const q = norm(s.value); if(q.length < 2) return;
-    const all = Array.from(document.querySelectorAll('.card')).filter(c=> c.dataset && c.dataset.name && c.dataset.stage && !c.classList.contains('stage-empty') && norm(c.dataset.name).includes(q));
+    const all = Array.from(document.querySelectorAll('.card')).filter(c=> c.dataset && c.dataset.name && c.dataset.stage && !c.classList.contains('stage-empty') && window.__searchTools.matchCard(c, s.value));
     if(!all.length) return;
     const vis = all.filter(c=> c.style.display !== 'none');
     let target, wait = 160;
